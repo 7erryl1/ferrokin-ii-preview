@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ferrokin</title>
+  <script type="module" crossorigin src="./assets/index-R7EzeMvx.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/purchases-ZjJSr0W4.js">
+</head>
+<body>
+<canvas id="stage" aria-label="Ferrokin"></canvas>
+<div id="safeTop" class="safe-top" aria-hidden="true"></div>
+
+<header class="title chrome">
+  <h1 class="logo" id="brandTitle" data-i18n-skip>Ferrokin</h1>
+  <div class="pet-only">
+    <p class="pet-status"><span id="petStatus" role="status" data-i18n-skip></span><button id="petHelp" class="help" type="button" aria-label="怎麼和牠互動">!</button></p>
+    <p class="pet-hint" id="petHint" data-i18n-skip></p>
+  </div>
+</header>
+
+<div class="modes chrome" role="tablist" aria-label="模式">
+  <button id="modeMusic" role="tab" aria-selected="true">音樂</button>
+  <button id="modePet" role="tab" aria-selected="false">寵物</button>
+</div>
+
+<div class="corner chrome">
+  <button id="openSettings" aria-haspopup="dialog" aria-controls="settings">設定</button>
+  <button id="fullscreen">隱藏介面</button>
+</div>
+<button id="exitFullscreen" class="exit-full">顯示介面</button>
+
+<section class="sheet" id="settings" role="dialog" aria-modal="false" aria-labelledby="settingsTitle" hidden>
+  <div class="sheet-head">
+    <div><h2 id="settingsTitle">設定</h2><p>調整你的 ferrokin</p></div>
+    <button id="closeSettings" aria-label="關閉設定">關閉</button>
+  </div>
+  <div class="scope" role="group" aria-label="設定模式">
+    <button id="scopeMusic" aria-pressed="true">音樂</button>
+    <button id="scopePet" aria-pressed="false">寵物</button>
+  </div>
+  <div class="scope-music">
+    <section class="card">
+      <h3>聲音輸入</h3>
+      <label class="row"><span>拾音敏感度</span><output id="o-mic"></output>
+        <input type="range" id="mic" min="0.5" max="8" step="0.1" /></label>
+      <p class="note">只影響麥克風拾音，音樂檔案和 Demo 的表現維持原樣。</p>
+      <div class="row"><span class="label-help">音畫同步<button type="button" class="help" id="syncHelp" aria-label="音畫同步說明" aria-expanded="false">!</button></span><output id="o-sync"></output>
+        <input type="range" id="sync" min="-0.1" max="0.3" step="0.01" aria-label="音畫同步" /></div>
+      <p class="note" id="syncNote" hidden>覺得動作比音樂慢，往右調；比音樂快，往左調。每支手機的效能不同，耳機（尤其藍牙）也會有延遲，可依自己的感覺微調。只影響 Demo 和音樂檔案；麥克風是即時的聲音，不受影響。</p>
+    </section>
+    <section class="card">
+      <h3>動作款式</h3>
+      <fieldset class="choice inline"><legend class="sr-only">動作款式</legend>
+        <label><input type="radio" name="preset" value="smooth" /> 圓滑版</label>
+        <label><input type="radio" name="preset" value="spiky" /> 尖刺版</label>
+      </fieldset>
+    </section>
+    <section class="card">
+      <h3>畫面變化</h3>
+      <label class="toggle"><span>緩慢自轉</span><input type="checkbox" id="spin" /></label>
+      <p class="note">磁流體整團慢慢轉向，同樣的動作會從不同方向出現。</p>
+      <label class="toggle"><span>鏡頭漫遊</span><input type="checkbox" id="drift" /></label>
+      <p class="note">鏡頭緩慢左右擺動、高低起伏，換個角度看。拖動畫面時暫停。</p>
+    </section>
+    <div id="musicLook" class="cards" data-i18n-skip></div>
+  </div>
+  <div class="scope-pet" hidden>
+    <section class="card">
+      <h3>寵物</h3>
+      <label class="row name"><span>Pet 名字</span>
+        <input type="text" id="name" maxlength="24" placeholder="ferrokin" autocomplete="off" /></label>
+      <fieldset class="choice inline"><legend>款式</legend>
+        <label><input type="radio" name="petVariant" value="original" /> 原版</label>
+        <label><input type="radio" name="petVariant" value="spiky" /> 尖刺版</label>
+      </fieldset>
+      <fieldset class="choice inline"><legend>眼睛</legend>
+        <label><input type="radio" name="eyeStyle" value="dots" /> 點陣 LED</label>
+        <label><input type="radio" name="eyeStyle" value="ring" /> 發光圓環</label>
+      </fieldset>
+      <label class="toggle"><span>寵物互動音效</span><input type="checkbox" role="switch" id="petSfx" /></label>
+      <p class="note">輕柔的合成物理音效，摸頭、彈跳、嚇醒時發聲。</p>
+    </section>
+    <div id="petLook" class="cards" data-i18n-skip></div>
+  </div>
+  <section class="card">
+    <h3>液體質感</h3>
+    <div class="chips" role="group" aria-label="液體質感" id="textureChoice">
+      <button type="button" data-texture="jelly">結實果凍</button><button type="button" data-texture="standard">標準磁流體</button><button type="button" data-texture="fluid">稀薄液體</button>
+    </div>
+    <p class="note">調整磁流體的 Q 彈度與流動感。</p>
+  </section>
+  <section class="card">
+    <h3>螢幕與視角</h3>
+    <label class="toggle"><span>保持螢幕常亮</span><input type="checkbox" role="switch" id="keepAwake" /></label>
+    <p class="note">觀看音樂或寵物時不自動關閉螢幕。</p>
+    <label class="toggle"><span>傾斜感應（陀螺儀）</span><input type="checkbox" role="switch" id="tiltSensor" /></label>
+    <p class="note">傾斜手機時液體隨重力晃動；搖晃手機可把寵物甩暈。</p>
+    <button id="resetViewUser" type="button">重設視角與大小</button>
+  </section>
+  <section class="card">
+    <h3>畫面更新率</h3>
+    <div class="chips" role="group" aria-label="畫面更新率" id="fpsChoice">
+      <button type="button" data-fps="30">30</button><button type="button" data-fps="60">60</button>
+      <button type="button" data-fps="90">90</button><button type="button" data-fps="120">120</button>
+    </div>
+    <p class="note"><span id="fpsNote">越高越流暢、越耗電。</span> <span id="fpsNow" data-i18n-skip></span></p>
+  </section>
+  <section class="card">
+    <h3>語言</h3>
+    <div class="chips" role="group" aria-label="語言" id="langChoice">
+      <button type="button" data-lang="auto">自動</button><button type="button" data-lang="zh" data-i18n-skip>中文</button><button type="button" data-lang="en" data-i18n-skip>English</button>
+    </div>
+  </section>
+  <section class="card">
+    <h3>PRO</h3>
+    <div id="proCard" data-i18n-skip></div>
+  </section>
+  <button id="replayTips" type="button">再看一次操作說明</button>
+  <div class="reset">
+    <button id="resetScope">重設此模式設定</button>
+    <span class="confirm" hidden>確定還原？<button id="resetYes">確認重設</button><button id="resetNo">取消</button></span>
+    <button id="resetAll" type="button">全部恢復初始值</button>
+    <span class="confirm" id="resetAllConfirm" hidden>確定全部恢復初始值？<button id="resetAllYes" type="button">確認恢復</button><button id="resetAllNo" type="button">取消</button></span>
+  </div>
+  <p class="note" id="saveState" role="status" data-i18n-skip></p>
+</section>
+
+<aside class="panel dev-only" id="panel" data-i18n-skip>
+  <button class="panel-toggle" id="panelToggle" aria-expanded="true">開發者 Developer</button>
+  <div class="panel-body">
+    <label class="row master"><span>稀釋度 Fluidity</span><output id="o-fluid"></output>
+      <input type="range" id="fluid" min="0" max="1" step="0.01" /></label>
+    <p class="hint">左：結實果凍　右：稀薄液體</p>
+    <details>
+      <summary>細部參數</summary>
+      <label class="row"><span>硬度 Firmness</span><output id="o-firmness"></output>
+        <input type="range" id="firmness" min="20" max="500" step="1" /></label>
+      <label class="row"><span>內部阻尼 Damping</span><output id="o-damping"></output>
+        <input type="range" id="damping" min="1" max="30" step="0.1" /></label>
+      <label class="row"><span>厚度 Thickness</span><output id="o-thickness"></output>
+        <input type="range" id="thickness" min="0.2" max="1.1" step="0.01" /></label>
+      <label class="row"><span>邊緣圓潤 Edge</span><output id="o-edge"></output>
+        <input type="range" id="edge" min="0.3" max="1.4" step="0.01" /></label>
+      <label class="row"><span>波紋傳遞 Ripple</span><output id="o-ripple"></output>
+        <input type="range" id="ripple" min="0" max="5" step="0.05" /></label>
+      <label class="row"><span>體積保持 Volume</span><output id="o-volume"></output>
+        <input type="range" id="volume" min="0" max="1" step="0.01" /></label>
+    </details>
+    <label class="row music-only"><span>音樂震動 Music jolt</span><output id="o-jolt"></output>
+      <input type="range" id="jolt" min="0" max="1.5" step="0.01" /></label>
+    <label class="row music-only"><span>水珠大小 Droplet size</span><output id="o-dropSize"></output>
+      <input type="range" id="dropSize" min="1" max="500" step="1" /></label>
+    <label class="row"><span>光澤 Gloss</span><output id="o-gloss"></output>
+      <input type="range" id="gloss" min="0" max="1" step="0.01" /></label>
+    <label class="row"><span>邊緣亮光 Rim</span><output id="o-rim"></output>
+      <input type="range" id="rim" min="0" max="2" step="0.01" /></label>
+    <label class="row"><span>彎月面 Meniscus</span><output id="o-meniscus"></output>
+      <input type="range" id="meniscus" min="0" max="0.1" step="0.005" /></label>
+    <label class="row"><span>視角 View</span><output id="o-elevation"></output>
+      <input type="range" id="elevation" min="12" max="90" step="1" /></label>
+    <div class="buttons">
+      <button id="nudge">輕推 Nudge</button>
+      <button id="resetView">重設視角</button>
+      <button id="resetParams">預設值</button>
+    </div>
+    <div class="readout">
+      <div><span class="k">Motion</span><span class="v" id="motion">Idle</span></div>
+      <div><span class="k">Energy</span><span class="meter"><i id="energy"></i></span></div>
+      <div><span class="k">FPS</span><span class="v" id="fps">–</span></div>
+    </div>
+    <p class="preset" id="preset"></p>
+  </div>
+</aside>
+
+<nav class="transport music-only chrome" aria-label="音源與播放">
+  <div class="sources">
+    <label class="file">匯入音檔<input type="file" id="file" multiple accept=".mp3,.m4a,.wav,.aac,.flac,.ogg" /></label>
+    <button id="micSource">麥克風</button>
+    <button id="demo" class="primary">▶ Demo</button>
+    <span class="demo-songs" id="demoSongs" role="group" aria-label="Demo 歌曲"></span>
+  </div>
+  <div class="controls">
+    <button id="prevTrack" disabled aria-label="上一首">⏮</button>
+    <button id="back10" disabled aria-label="倒退 10 秒">↶ 10s</button>
+    <button id="play" disabled aria-label="播放或暫停">❚❚</button>
+    <button id="nextTrack" disabled aria-label="下一首">⏭</button>
+    <button id="stop" disabled aria-label="停止">■</button>
+    <button id="repeatMode" type="button" aria-label="循環模式" data-i18n-skip>↻</button>
+    <input type="range" id="seek" min="0" max="1" step="0.001" value="0" disabled aria-label="播放位置" />
+    <span class="time" id="time">0:00</span>
+    <label class="vol"><span>音量</span><input type="range" id="vol" min="0" max="1" step="0.01" aria-label="音量" /></label>
+  </div>
+  <span class="source" id="source" data-i18n-skip></span>
+</nav>
+
+<div class="preview-bar" id="previewBar" role="status" hidden data-i18n-skip>
+  <span class="preview-hint" id="previewHint"></span>
+  <span id="previewText"></span>
+  <button id="previewDemo" type="button"></button>
+  <button id="previewBuy" class="primary" type="button"></button>
+</div>
+
+<div class="tips" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsTitle" hidden>
+  <div class="tips-card">
+    <h2 id="tipsTitle" data-i18n-skip></h2>
+    <ul id="tipsList" data-i18n-skip></ul>
+    <button id="tipsOk" class="primary" type="button">知道了</button>
+  </div>
+</div>
+
+</body>
+</html>
